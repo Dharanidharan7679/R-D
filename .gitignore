@@ -1,0 +1,6 @@
+medical_ai_backend/venv/
+medical_ai_backend/__pycache__/
+*.pkl
+*.csv
+
+medical_ai_backend/serviceAccountKey.json

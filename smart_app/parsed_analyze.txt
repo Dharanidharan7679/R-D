@@ -1,0 +1,62 @@
+Analyzing smart_app...                                          
+
+   info - Unnecessary use of string interpolation. Try replacing the string literal with the variable name - lib\ai_prediction_page.dart:156:19 - unnecessary_string_interpolations
+warning - The value of the field '_liveDistance' isn't used. Try removing the field, or using it - lib\screens\dashboard_screen.dart:39:8 - unused_field
+warning - The value of the field '_lastFirebasePush' isn't used. Try removing the field, or using it - lib\screens\dashboard_screen.dart:62:12 - unused_field
+   info - Don't invoke 'print' in production code. Try using a logging framework - lib\screens\dashboard_screen.dart:209:7 - avoid_print
+   info - Don't invoke 'print' in production code. Try using a logging framework - lib\screens\dashboard_screen.dart:210:7 - avoid_print
+   info - Don't invoke 'print' in production code. Try using a logging framework - lib\screens\dashboard_screen.dart:225:9 - avoid_print
+   info - Don't invoke 'print' in production code. Try using a logging framework - lib\screens\dashboard_screen.dart:231:9 - avoid_print
+   info - Don't invoke 'print' in production code. Try using a logging framework - lib\screens\dashboard_screen.dart:237:7 - avoid_print
+   info - Don't invoke 'print' in production code. Try using a logging framework - lib\screens\dashboard_screen.dart:301:15 - avoid_print
+   info - Don't invoke 'print' in production code. Try using a logging framework - lib\screens\dashboard_screen.dart:307:7 - avoid_print
+   info - Don't invoke 'print' in production code. Try using a logging framework - lib\screens\dashboard_screen.dart:379:7 - avoid_print
+   info - Don't invoke 'print' in production code. Try using a logging framework - lib\screens\dashboard_screen.dart:384:7 - avoid_print
+   info - Don't invoke 'print' in production code. Try using a logging framework - lib\screens\dashboard_screen.dart:389:9 - avoid_print
+   info - Don't invoke 'print' in production code. Try using a logging framework - lib\screens\dashboard_screen.dart:403:7 - avoid_print
+   info - Don't invoke 'print' in production code. Try using a logging framework - lib\screens\dashboard_screen.dart:445:7 - avoid_print
+   info - Don't invoke 'print' in production code. Try using a logging framework - lib\screens\dashboard_screen.dart:476:7 - avoid_print
+   info - Use 'isNotEmpty' instead of 'length' to test whether the collection is empty. Try rewriting the expression to use 'isNotEmpty' - lib\screens\dashboard_screen.dart:646:20 - prefer_is_empty
+   info - Don't invoke 'print' in production code. Try using a logging framework - lib\screens\dashboard_screen.dart:676:7 - avoid_print
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss. Try replacing the use of the deprecated member with the replacement - lib\screens\dashboard_screen.dart:740:26 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss. Try replacing the use of the deprecated member with the replacement - lib\screens\dashboard_screen.dart:746:28 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss. Try replacing the use of the deprecated member with the replacement - lib\screens\dashboard_screen.dart:816:30 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss. Try replacing the use of the deprecated member with the replacement - lib\screens\dashboard_screen.dart:999:30 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss. Try replacing the use of the deprecated member with the replacement - lib\screens\dashboard_screen.dart:1019:26 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss. Try replacing the use of the deprecated member with the replacement - lib\screens\dashboard_screen.dart:1028:28 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss. Try replacing the use of the deprecated member with the replacement - lib\screens\dashboard_screen.dart:1078:28 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss. Try replacing the use of the deprecated member with the replacement - lib\screens\dashboard_screen.dart:1266:26 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss. Try replacing the use of the deprecated member with the replacement - lib\screens\dashboard_screen.dart:1273:23 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss. Try replacing the use of the deprecated member with the replacement - lib\screens\dashboard_screen.dart:1274:30 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss. Try replacing the use of the deprecated member with the replacement - lib\screens\dashboard_screen.dart:1281:29 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss. Try replacing the use of the deprecated member with the replacement - lib\screens\dashboard_screen.dart:1381:26 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss. Try replacing the use of the deprecated member with the replacement - lib\screens\dashboard_screen.dart:1399:22 - deprecated_member_use
+   info - Don't use 'BuildContext's across async gaps, guarded by an unrelated 'mounted' check. Guard a 'State.context' use with a 'mounted' check on the State, and other BuildContext use with a 'mounted' check on the BuildContext - lib\screens\device_scan_screen.dart:68:38 - use_build_context_synchronously
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss. Try replacing the use of the deprecated member with the replacement - lib\screens\device_scan_screen.dart:89:72 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss. Try replacing the use of the deprecated member with the replacement - lib\screens\device_scan_screen.dart:185:48 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss. Try replacing the use of the deprecated member with the replacement - lib\screens\device_scan_screen.dart:220:29 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss. Try replacing the use of the deprecated member with the replacement - lib\screens\device_scan_screen.dart:222:48 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss. Try replacing the use of the deprecated member with the replacement - lib\screens\device_scan_screen.dart:229:30 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss. Try replacing the use of the deprecated member with the replacement - lib\screens\device_scan_screen.dart:240:48 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss. Try replacing the use of the deprecated member with the replacement - lib\screens\device_scan_screen.dart:245:30 - deprecated_member_use
+   info - Don't use 'BuildContext's across async gaps, guarded by an unrelated 'mounted' check. Guard a 'State.context' use with a 'mounted' check on the State, and other BuildContext use with a 'mounted' check on the BuildContext - lib\screens\device_scan_screen.dart:270:23 - use_build_context_synchronously
+   info - Don't use 'BuildContext's across async gaps, guarded by an unrelated 'mounted' check. Guard a 'State.context' use with a 'mounted' check on the State, and other BuildContext use with a 'mounted' check on the BuildContext - lib\screens\device_scan_screen.dart:271:22 - use_build_context_synchronously
+   info - Don't use 'BuildContext's across async gaps, guarded by an unrelated 'mounted' check. Guard a 'State.context' use with a 'mounted' check on the State, and other BuildContext use with a 'mounted' check on the BuildContext - lib\screens\device_scan_screen.dart:279:23 - use_build_context_synchronously
+   info - Don't use 'BuildContext's across async gaps, guarded by an unrelated 'mounted' check. Guard a 'State.context' use with a 'mounted' check on the State, and other BuildContext use with a 'mounted' check on the BuildContext - lib\screens\device_scan_screen.dart:280:30 - use_build_context_synchronously
+warning - The value of the field '_scanSubscription' isn't used. Try removing the field, or using it - lib\services\bluetooth_service.dart:11:41 - unused_field
+   info - 'connectedSystemDevices' is deprecated and shouldn't be used. Use systemDevices instead. Try replacing the use of the deprecated member with the replacement - lib\services\bluetooth_service.dart:18:34 - deprecated_member_use
+   info - Don't invoke 'print' in production code. Try using a logging framework - lib\services\bluetooth_service.dart:24:7 - avoid_print
+   info - Don't invoke 'print' in production code. Try using a logging framework - lib\services\bluetooth_service.dart:45:7 - avoid_print
+   info - Don't invoke 'print' in production code. Try using a logging framework - lib\services\bluetooth_service.dart:54:7 - avoid_print
+   info - Don't invoke 'print' in production code. Try using a logging framework - lib\services\bluetooth_service.dart:56:7 - avoid_print
+   info - Don't invoke 'print' in production code. Try using a logging framework - lib\services\firebase_service.dart:134:7 - avoid_print
+   info - Don't invoke 'print' in production code. Try using a logging framework - lib\services\firebase_service.dart:135:7 - avoid_print
+   info - Don't invoke 'print' in production code. Try using a logging framework - lib\services\firebase_service.dart:137:7 - avoid_print
+   info - Don't invoke 'print' in production code. Try using a logging framework - lib\services\firebase_service.dart:180:7 - avoid_print
+   info - Don't invoke 'print' in production code. Try using a logging framework - lib\services\firebase_service.dart:182:7 - avoid_print
+   info - Don't invoke 'print' in production code. Try using a logging framework - lib\services\firebase_service.dart:208:7 - avoid_print
+   info - Don't invoke 'print' in production code. Try using a logging framework - lib\services\firebase_service.dart:210:7 - avoid_print
+   info - Don't invoke 'print' in production code. Try using a logging framework - lib\services\health_sync_service.dart:43:7 - avoid_print
+   info - Don't invoke 'print' in production code. Try using a logging framework - lib\services\health_sync_service.dart:71:7 - avoid_print
+   info - Don't invoke 'print' in production code. Try using a logging framework - lib\services\health_sync_service.dart:133:7 - avoid_print
+

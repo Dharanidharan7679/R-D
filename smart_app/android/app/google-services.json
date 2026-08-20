@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "862649762483",
+    "project_id": "smart-6209e",
+    "storage_bucket": "smart-6209e.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:862649762483:android:c9910cb56b8cc0fca8a6c6",
+        "android_client_info": {
+          "package_name": "com.example.smart_app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyA0b9nzDK4JCeBaH28Vx6QNMGFse0G8VBk"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

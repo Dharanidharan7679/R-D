@@ -1,0 +1,19 @@
+{
+    "features": [
+        "heart_rate",
+        "systolic_bp",
+        "diastolic_bp",
+        "activity_steps",
+        "calories"
+    ],
+    "classes": {
+        "0": "Low",
+        "1": "Moderate",
+        "2": "High"
+    },
+    "thresholds": {
+        "Low": "< 40",
+        "Moderate": "40 - 60",
+        "High": "> 60"
+    }
+}
