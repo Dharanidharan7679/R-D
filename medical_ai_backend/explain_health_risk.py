@@ -126,8 +126,15 @@ def explain_heart_rate(value, shap):
     if value is None:
         return {
             "status": "NO_DATA",
-            "explanation": "Heart-rate data is unavailable.",
+            "model_effect": "No data available.",
+            "health_interpretation": "Heart-rate data is unavailable.",
         }
+
+    model_effect = (
+        "Heart rate contributed positively to the model prediction."
+        if shap >= 0 else
+        "Heart rate contributed negatively to the model prediction."
+    )
 
     if value >= 120:
         text = (
@@ -154,7 +161,8 @@ def explain_heart_rate(value, shap):
 
     return {
         "status": "INTERPRETATION",
-        "explanation": text,
+        "model_effect": model_effect,
+        "health_interpretation": text,
     }
 
 
@@ -162,8 +170,15 @@ def explain_systolic_bp(value, shap):
     if value is None:
         return {
             "status": "NO_DATA",
-            "explanation": "Systolic blood-pressure data is unavailable.",
+            "model_effect": "No data available.",
+            "health_interpretation": "Systolic blood-pressure data is unavailable.",
         }
+
+    model_effect = (
+        "Systolic blood pressure contributed positively to the model prediction."
+        if shap >= 0 else
+        "Systolic blood pressure contributed negatively to the model prediction."
+    )
 
     if value >= 180:
         text = (
@@ -191,7 +206,8 @@ def explain_systolic_bp(value, shap):
 
     return {
         "status": "INTERPRETATION",
-        "explanation": text,
+        "model_effect": model_effect,
+        "health_interpretation": text,
     }
 
 
@@ -199,8 +215,15 @@ def explain_diastolic_bp(value, shap):
     if value is None:
         return {
             "status": "NO_DATA",
-            "explanation": "Diastolic blood-pressure data is unavailable.",
+            "model_effect": "No data available.",
+            "health_interpretation": "Diastolic blood-pressure data is unavailable.",
         }
+
+    model_effect = (
+        "Diastolic blood pressure contributed positively to the model prediction."
+        if shap >= 0 else
+        "Diastolic blood pressure contributed negatively to the model prediction."
+    )
 
     if value >= 120:
         text = (
@@ -224,7 +247,8 @@ def explain_diastolic_bp(value, shap):
 
     return {
         "status": "INTERPRETATION",
-        "explanation": text,
+        "model_effect": model_effect,
+        "health_interpretation": text,
     }
 
 
@@ -232,8 +256,15 @@ def explain_activity(value, shap):
     if value is None:
         return {
             "status": "NO_DATA",
-            "explanation": "Activity data is unavailable.",
+            "model_effect": "No data available.",
+            "health_interpretation": "Activity data is unavailable.",
         }
+
+    model_effect = (
+        "Activity level contributed positively to the model prediction."
+        if shap >= 0 else
+        "Activity level contributed negatively to the model prediction."
+    )
 
     if value < 1500:
         text = (
@@ -261,7 +292,8 @@ def explain_activity(value, shap):
 
     return {
         "status": "INTERPRETATION",
-        "explanation": text,
+        "model_effect": model_effect,
+        "health_interpretation": text,
     }
 
 
@@ -269,12 +301,20 @@ def explain_calories(value, shap):
     if value is None:
         return {
             "status": "NO_DATA",
-            "explanation": "Calorie data is unavailable.",
+            "model_effect": "No data available.",
+            "health_interpretation": "Calorie data is unavailable.",
         }
+
+    model_effect = (
+        "Calories contributed positively to the model prediction."
+        if shap >= 0 else
+        "Calories contributed negatively to the model prediction."
+    )
 
     return {
         "status": "INTERPRETATION",
-        "explanation": (
+        "model_effect": model_effect,
+        "health_interpretation": (
             "Calories are an activity-related feature used by "
             "the current XGBoost model. Its meaning depends on "
             "the user's activity level and measurement period."
@@ -341,9 +381,13 @@ def build_explanations(prediction):
             "status": interpretation[
                 "status"
             ],
-            "explanation": interpretation[
-                "explanation"
-            ],
+            "model_effect": interpretation.get(
+                "model_effect", ""
+            ),
+            "health_interpretation": interpretation.get(
+                "health_interpretation", ""
+            ),
+            "baseline": "Baseline unavailable.",
         }
 
     return explanations
@@ -396,37 +440,39 @@ def build_overall_explanation(
 
     if stress is not None:
         score_text = (
-            f"The XGBoost model predicted a stress score "
-            f"of {stress:.2f} ({level}). "
+            f"The model predicted a stress score "
+            f"of {stress:.2f} ({level}).\n"
         )
     else:
         score_text = (
-            f"The XGBoost model predicted stress level "
-            f"{level}. "
+            f"The model predicted stress level "
+            f"{level}.\n"
         )
 
     if len(names) == 1:
         feature_text = names[0]
-
     elif len(names) == 2:
-        feature_text = (
-            f"{names[0]} and {names[1]}"
-        )
-
+        feature_text = f"{names[0]} and {names[1]}"
     else:
-        feature_text = (
-            f"{names[0]}, {names[1]}, and {names[2]}"
+        feature_text = f"{names[0]}, {names[1]}, and {names[2]}"
+
+    explanation_parts = [
+        score_text,
+        f"The strongest contributors to this prediction were {feature_text}.\n\n"
+    ]
+
+    for item in top:
+        direction = "positively" if item["shap_contribution"] >= 0 else "negatively"
+        explanation_parts.append(
+            f"{item['display_name']} contributed {direction} to the prediction.\n"
         )
 
-    return (
-        score_text
-        + "The strongest model contributors were "
-        + feature_text
-        + ". SHAP contribution shows how each feature "
-          "influenced this specific model prediction; "
-          "it does not mean that a feature independently "
-          "caused a medical condition."
+    explanation_parts.append(
+        "\nThese explanations describe how the model arrived at its "
+        "prediction and should not be interpreted as a medical diagnosis."
     )
+
+    return "".join(explanation_parts)
 
 
 # ============================================================
@@ -480,10 +526,9 @@ def build_cardiovascular_signal(prediction):
     return {
         "status": "MONITORING_SIGNAL",
         "message": (
-            "Multiple or individual cardiovascular-related "
-            "measurements may be elevated. This is a "
-            "monitoring signal, not a diagnosis of heart "
-            "attack or another disease."
+            "Multiple cardiovascular-related measurements are elevated "
+            "relative to the configured reference/baseline. This is a "
+            "monitoring signal, not a medical diagnosis."
         ),
         "signals": signals,
     }
@@ -658,8 +703,13 @@ def print_result(
         )
 
         print(
-            f"   Explanation : "
-            f"{item['explanation']}"
+            f"   Model Effect: "
+            f"{item.get('model_effect', '')}"
+        )
+
+        print(
+            f"   Health Int. : "
+            f"{item.get('health_interpretation', '')}"
         )
 
     print()

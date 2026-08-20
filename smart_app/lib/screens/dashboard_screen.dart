@@ -1,4 +1,4 @@
-﻿import 'dart:async';
+import 'dart:async';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
 
@@ -2496,152 +2496,6 @@ class _DashboardScreenState extends State<DashboardScreen> {
     );
   }
 
-  Map<String, dynamic> _xaiShapValues(Map<String, dynamic> data) {
-    final dynamic raw = data['shap_values'] ?? data['shapValues'];
-
-    if (raw is Map) {
-      return Map<String, dynamic>.from(raw);
-    }
-
-    final dynamic rawFeatures =
-        data['feature_explanations'] ?? data['features'];
-
-    if (rawFeatures is List) {
-      final Map<String, dynamic> result = {};
-
-      for (final item in rawFeatures) {
-        if (item is Map) {
-          final String name =
-              item['feature']?.toString() ??
-              item['name']?.toString() ??
-              '';
-
-          if (name.isEmpty) continue;
-
-          result[name] =
-              item['shap'] ??
-              item['shap_value'] ??
-              item['shapValue'] ??
-              0;
-        }
-      }
-
-      return result;
-    }
-
-    return <String, dynamic>{};
-  }
-
-  Map<String, dynamic> _xaiFeatureValues(Map<String, dynamic> data) {
-    final dynamic raw =
-        data['feature_values'] ??
-        data['featureValues'] ??
-        data['input_features'] ??
-        data['inputFeatures'];
-
-    if (raw is Map) {
-      return Map<String, dynamic>.from(raw);
-    }
-
-    final dynamic rawFeatures =
-        data['feature_explanations'] ?? data['features'];
-
-    if (rawFeatures is List) {
-      final Map<String, dynamic> result = {};
-
-      for (final item in rawFeatures) {
-        if (item is Map) {
-          final String name =
-              item['feature']?.toString() ??
-              item['name']?.toString() ??
-              '';
-
-          if (name.isEmpty) continue;
-
-          if (item.containsKey('input_value')) {
-            result[name] = item['input_value'];
-          } else if (item.containsKey('value')) {
-            result[name] = item['value'];
-          }
-        }
-      }
-
-      return result;
-    }
-
-    return <String, dynamic>{};
-  }
-
-  String _xaiFeatureReason(
-    String feature,
-    double shap,
-  ) {
-    final String f = feature.toLowerCase();
-
-    if (f.contains('heart') || f == 'hr') {
-      return shap >= 0
-          ? 'Heart rate contributed to a higher predicted stress score. '
-            'An elevated heart rate can occur with exercise, stress, '
-            'dehydration, illness, or other factors.'
-          : 'Heart rate contributed to a lower predicted stress score.';
-    }
-
-    if (f.contains('systolic')) {
-      return shap >= 0
-          ? 'Higher systolic blood pressure contributed to the model prediction.'
-          : 'Systolic blood pressure reduced the model prediction.';
-    }
-
-    if (f.contains('diastolic')) {
-      return shap >= 0
-          ? 'Higher diastolic blood pressure contributed to the model prediction.'
-          : 'Diastolic blood pressure reduced the model prediction.';
-    }
-
-    if (f.contains('activity') || f.contains('step')) {
-      return shap >= 0
-          ? 'Activity level contributed to a higher predicted stress score '
-            'according to the trained model.'
-          : 'Activity level contributed to a lower predicted stress score '
-            'according to the trained model.';
-    }
-
-    if (f.contains('calor')) {
-      return shap >= 0
-          ? 'Calories contributed to a higher predicted stress score '
-            'according to the trained model.'
-          : 'Calories contributed to a lower predicted stress score '
-            'according to the trained model.';
-    }
-
-    if (f.contains('spo2') || f.contains('oxygen')) {
-      return shap >= 0
-          ? 'Blood oxygen contributed to a higher model score and should '
-            'be interpreted together with the other health measurements.'
-          : 'Blood oxygen contributed to a lower model score.';
-    }
-
-    if (f.contains('hrv')) {
-      return shap >= 0
-          ? 'HRV contributed to a higher predicted stress score according '
-            'to the trained model.'
-          : 'HRV contributed to a lower predicted stress score according '
-            'to the trained model.';
-    }
-
-    if (f.contains('sleep')) {
-      return shap >= 0
-          ? 'Sleep-related data contributed to a higher predicted stress '
-            'score according to the trained model.'
-          : 'Sleep-related data contributed to a lower predicted stress '
-            'score according to the trained model.';
-    }
-
-    return shap >= 0
-        ? 'This feature contributed positively to the current AI prediction.'
-        : 'This feature contributed negatively to the current AI prediction.';
-  }
-
   Widget _buildXAIExplanationCard() {
     final Map<String, dynamic>? data = _xaiData;
 
@@ -2663,20 +2517,30 @@ class _DashboardScreenState extends State<DashboardScreen> {
         data?['explanationMethod']?.toString() ??
         'SHAP';
 
-    final Map<String, dynamic> shapValues =
-        data == null ? <String, dynamic>{} : _xaiShapValues(data);
+    final dynamic rawExplanations = data?['explanations'];
+    Map<String, dynamic> explanations = {};
+    if (rawExplanations is Map) {
+      explanations = Map<String, dynamic>.from(rawExplanations);
+    }
 
-    final Map<String, dynamic> featureValues =
-        data == null ? <String, dynamic>{} : _xaiFeatureValues(data);
-
-    final List<MapEntry<String, dynamic>> entries =
-        shapValues.entries.toList();
-
-    entries.sort((a, b) {
-      final double aValue = (_toDouble(a.value) ?? 0).abs();
-      final double bValue = (_toDouble(b.value) ?? 0).abs();
-      return bValue.compareTo(aValue);
+    final List<Map<String, dynamic>> items = [];
+    explanations.forEach((key, value) {
+      if (value is Map) {
+        items.add(Map<String, dynamic>.from(value));
+      }
     });
+
+    items.sort((a, b) {
+      final double aImpact = _toDouble(a['absolute_shap_impact']) ?? 0;
+      final double bImpact = _toDouble(b['absolute_shap_impact']) ?? 0;
+      return bImpact.compareTo(aImpact);
+    });
+
+    double maxShap = 0.0;
+    for (var item in items) {
+      final double impact = _toDouble(item['absolute_shap_impact']) ?? 0;
+      if (impact > maxShap) maxShap = impact;
+    }
 
     return Container(
       margin: const EdgeInsets.only(bottom: 24),
@@ -2730,19 +2594,16 @@ class _DashboardScreenState extends State<DashboardScreen> {
               ),
             ],
           ),
-
           const SizedBox(height: 4),
-
           const Text(
-            'Why did the AI make this prediction?',
+            'WHY DID THE AI MAKE THIS PREDICTION?',
             style: TextStyle(
               color: Colors.white54,
               fontSize: 11,
+              fontWeight: FontWeight.bold,
             ),
           ),
-
           const SizedBox(height: 16),
-
           if (data == null)
             Container(
               padding: const EdgeInsets.all(14),
@@ -2770,12 +2631,10 @@ class _DashboardScreenState extends State<DashboardScreen> {
             Container(
               padding: const EdgeInsets.all(14),
               decoration: BoxDecoration(
-                color: _stressLevelColor(stressLevel)
-                    .withValues(alpha: 0.08),
+                color: _stressLevelColor(stressLevel).withValues(alpha: 0.08),
                 borderRadius: BorderRadius.circular(14),
                 border: Border.all(
-                  color: _stressLevelColor(stressLevel)
-                      .withValues(alpha: 0.18),
+                  color: _stressLevelColor(stressLevel).withValues(alpha: 0.18),
                 ),
               ),
               child: Row(
@@ -2788,7 +2647,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   const SizedBox(width: 10),
                   const Expanded(
                     child: Text(
-                      'Predicted Stress',
+                      'AI Stress Score',
                       style: TextStyle(
                         color: Colors.white70,
                         fontSize: 13,
@@ -2798,8 +2657,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   ),
                   Text(
                     stress != null
-                        ? '${stress.toStringAsFixed(2)} — '
-                          '${stressLevel.toUpperCase()}'
+                        ? '${stress.toStringAsFixed(2)} — ${stressLevel.toUpperCase()}'
                         : stressLevel.toUpperCase(),
                     style: TextStyle(
                       color: _stressLevelColor(stressLevel),
@@ -2810,9 +2668,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 ],
               ),
             ),
-
             const SizedBox(height: 12),
-
             Row(
               children: [
                 Expanded(
@@ -2832,9 +2688,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 ),
               ],
             ),
-
             const SizedBox(height: 18),
-
             const Text(
               'TOP CONTRIBUTING FACTORS',
               style: TextStyle(
@@ -2843,10 +2697,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 fontWeight: FontWeight.bold,
               ),
             ),
-
             const SizedBox(height: 10),
-
-            if (entries.isEmpty)
+            if (items.isEmpty)
               const Text(
                 'No SHAP feature values were saved in explainable_ai/latest.',
                 style: TextStyle(
@@ -2855,35 +2707,26 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 ),
               )
             else
-              ...entries.take(5).map((entry) {
-                final double shap = _toDouble(entry.value) ?? 0;
-                final dynamic featureValue =
-                    featureValues[entry.key] ??
-                    featureValues[_normaliseFeatureKey(entry.key)];
-
+              ...items.take(5).toList().asMap().entries.map((entry) {
                 return _buildXAIReasonRow(
-                  featureName: _formatFeatureName(entry.key),
-                  value: featureValue,
-                  shap: shap,
-                  reason: _xaiFeatureReason(entry.key, shap),
+                  index: entry.key + 1,
+                  item: entry.value,
+                  maxShap: maxShap > 0 ? maxShap : 1.0,
                 );
               }),
-
             const SizedBox(height: 14),
-
             Container(
               padding: const EdgeInsets.all(11),
               decoration: BoxDecoration(
                 color: Colors.white.withValues(alpha: 0.035),
                 borderRadius: BorderRadius.circular(12),
               ),
-              child: const Text(
-                'SHAP explains how each input contributed to this model '
-                'prediction. A contribution does not prove that the '
-                'feature caused a disease or event.',
-                style: TextStyle(
+              child: Text(
+                data['overall_explanation']?.toString() ??
+                    'SHAP explains how each input contributed to this model prediction. A contribution does not prove that the feature caused a disease or event.',
+                style: const TextStyle(
                   color: Colors.white38,
-                  fontSize: 10,
+                  fontSize: 11,
                   height: 1.35,
                 ),
               ),
@@ -2940,84 +2783,148 @@ class _DashboardScreenState extends State<DashboardScreen> {
   }
 
   Widget _buildXAIReasonRow({
-    required String featureName,
-    required dynamic value,
-    required double shap,
-    required String reason,
+    required int index,
+    required Map<String, dynamic> item,
+    required double maxShap,
   }) {
+    final String featureName = item['display_name']?.toString() ?? 'Unknown Feature';
+    final dynamic value = item['value'];
+    final double shap = _toDouble(item['shap_contribution']) ?? 0.0;
+    final double impact = _toDouble(item['absolute_shap_impact']) ?? 0.0;
+    final String modelEffect = item['model_effect']?.toString() ?? '';
+    final String healthInt = item['health_interpretation']?.toString() ?? '';
+
     final bool positive = shap >= 0;
     final Color contributionColor =
         positive ? Colors.orangeAccent : Colors.greenAccent;
+    final double barFraction = (impact / maxShap).clamp(0.0, 1.0);
 
     return Container(
-      margin: const EdgeInsets.only(bottom: 10),
-      padding: const EdgeInsets.all(12),
+      margin: const EdgeInsets.only(bottom: 12),
+      padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
         color: Colors.white.withValues(alpha: 0.04),
         borderRadius: BorderRadius.circular(13),
         border: Border.all(
-          color: contributionColor.withValues(alpha: 0.10),
+          color: contributionColor.withValues(alpha: 0.15),
         ),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
+            crossAxisAlignment: CrossAxisAlignment.center,
             children: [
-              Icon(
-                positive ? Icons.trending_up : Icons.trending_down,
-                color: contributionColor,
-                size: 20,
+              Text(
+                '$index. ',
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontSize: 14,
+                  fontWeight: FontWeight.bold,
+                ),
               ),
-              const SizedBox(width: 8),
               Expanded(
                 child: Text(
                   featureName,
                   style: const TextStyle(
                     color: Colors.white,
-                    fontSize: 13,
+                    fontSize: 14,
                     fontWeight: FontWeight.bold,
                   ),
                 ),
               ),
-              Text(
-                'SHAP ${positive ? '+' : ''}${shap.toStringAsFixed(4)}',
-                style: TextStyle(
-                  color: contributionColor,
-                  fontSize: 10,
-                  fontWeight: FontWeight.bold,
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                decoration: BoxDecoration(
+                  color: contributionColor.withValues(alpha: 0.1),
+                  borderRadius: BorderRadius.circular(6),
+                ),
+                child: Text(
+                  'SHAP ${positive ? '+' : ''}${shap.toStringAsFixed(4)}',
+                  style: TextStyle(
+                    color: contributionColor,
+                    fontSize: 11,
+                    fontWeight: FontWeight.bold,
+                  ),
                 ),
               ),
             ],
           ),
-          const SizedBox(height: 6),
-          Text(
-            'Current value: ${value ?? '--'}',
-            style: const TextStyle(
-              color: Colors.white54,
-              fontSize: 10,
-            ),
+          const SizedBox(height: 10),
+          Stack(
+            children: [
+              Container(
+                height: 8,
+                width: double.infinity,
+                decoration: BoxDecoration(
+                  color: Colors.black26,
+                  borderRadius: BorderRadius.circular(4),
+                ),
+              ),
+              FractionallySizedBox(
+                widthFactor: barFraction,
+                child: Container(
+                  height: 8,
+                  decoration: BoxDecoration(
+                    color: contributionColor,
+                    borderRadius: BorderRadius.circular(4),
+                  ),
+                ),
+              ),
+            ],
           ),
-          const SizedBox(height: 6),
+          const SizedBox(height: 14),
           Text(
-            reason,
+            'Current Value: ${value ?? '--'}',
             style: const TextStyle(
               color: Colors.white70,
-              fontSize: 11,
-              height: 1.35,
+              fontSize: 12,
+              fontWeight: FontWeight.w600,
             ),
           ),
+          const SizedBox(height: 8),
+          if (modelEffect.isNotEmpty) ...[
+            Text(
+              'Model Effect:',
+              style: TextStyle(
+                color: contributionColor,
+                fontSize: 11,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+            const SizedBox(height: 3),
+            Text(
+              modelEffect,
+              style: const TextStyle(
+                color: Colors.white70,
+                fontSize: 11,
+                height: 1.35,
+              ),
+            ),
+            const SizedBox(height: 8),
+          ],
+          if (healthInt.isNotEmpty) ...[
+            const Text(
+              'Health Interpretation:',
+              style: TextStyle(
+                color: Colors.cyanAccent,
+                fontSize: 11,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+            const SizedBox(height: 3),
+            Text(
+              healthInt,
+              style: const TextStyle(
+                color: Colors.white54,
+                fontSize: 11,
+                height: 1.35,
+              ),
+            ),
+          ],
         ],
       ),
     );
-  }
-
-  String _normaliseFeatureKey(String key) {
-    return key
-        .replaceAll('_', '')
-        .replaceAll('-', '')
-        .replaceAll(' ', '')
-        .toLowerCase();
   }
 
   // ============================================================

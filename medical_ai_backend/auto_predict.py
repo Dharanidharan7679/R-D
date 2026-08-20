@@ -14,7 +14,9 @@ from firebase_config import db
 
 USER_ID = "6C:B3:61:9F:5C:41"
 
-MODEL_PATH = "stress_xgboost_model_live.pkl"
+import os
+base_dir = os.path.dirname(os.path.abspath(__file__))
+MODEL_PATH = os.path.join(base_dir, "stress_xgboost_model_live.pkl")
 
 # Minimum time between AI predictions
 PREDICTION_INTERVAL = 30
